@@ -54,7 +54,7 @@ In *[Live Preview](https://help.obsidian.md/Live+preview+update)* mode, the gall
 
 ## Settings
 
-Settings can be customized in any order, in `yaml` syntax. Optional properties default to the values outlined in the tables below:
+Settings can be customized in any order, in `yaml` syntax (standard YAML `#` comments are supported anywhere in the block, including inside the `images` list; unknown keys other than the removed `regex` key are also ignored). Optional properties default to the values outlined in the tables below:
 
 | Option         | Default                                      | Alternatives                         | Required | Description                                                                          |
 | -------------- | -------------------------------------------- | ------------------------------------ | -------- | ------------------------------------------------------------------------------------ |
@@ -106,8 +106,10 @@ sortby: name
 sort: asc
 sort_natural: true
 images:
+  # Pin hero image first, followed by 2026 highlights
   - cover.jpg
   - /^2026-highlights\/.*/
+  # Everything else, sorted naturally
   - <UNLISTED>
   - credits.jpg
 ```
