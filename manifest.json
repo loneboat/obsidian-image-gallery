@@ -1,10 +1,9 @@
 {
-  "id": "obsidian-image-gallery",
-  "name": "Image Gallery",
+  "id": "obsidian-image-gallery-loneboat",
+  "name": "Image Gallery - LoneBoat",
   "version": "1.1.2",
   "minAppVersion": "1.1.8",
   "description": "A zero setup masonry image gallery for Obsidian",
-  "author": "Luca Orio",
-  "authorUrl": "https://github.com/lucaorio",
+  "author": "Luca Orio (Modified by loneboat)",
   "isDesktopOnly": false
 }
