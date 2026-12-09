@@ -56,23 +56,19 @@ In *[Live Preview](https://help.obsidian.md/Live+preview+update)* mode, the gall
 
 Settings can be customized in any order, in `yaml` syntax. Optional properties default to the values outlined in the tables below:
 
-| Option         | Default      | Alternatives                         | Required | Description                                                          |
-| -------------- | ------------ | ------------------------------------ | -------- | -------------------------------------------------------------------- |
-| `path`         | -            | -                                    | Yes      | Path relative to vault root (or `./` / `../` relative to the note)   |
-| `type`         | `horizontal` | `vertical`                           | No       | Type of masonry                                                      |
-| `gutter`       | `8`          | (any number)                         | No       | Spacing in px between the images                                     |
-| `radius`       | `0`          | (any number)                         | No       | Border radius in px of the images                                    |
-| `sortby`       | `ctime`      | `mtime`, `name`                      | No       | Sort images by                                                       |
-| `sort`         | `desc`       | `asc`                                | No       | Order of sorting                                                     |
-| `sort_natural` | `false`      | `true`                               | No       | Natural numeric order when `sortby: name` (`img2` before `img10`)    |
-| `recursive`    | `false`      | `true`                               | No       | Walk subfolders under `path` for default, `<UNLISTED>`, and regexes  |
-| `images`       | `[]`         | YAML list of paths, `/regex/`, token | No       | Explicit ordering, pinning, subfolder paths, and `/pattern/` buckets |
-
-Options applicable only for `type=horizontal`:
-
-| Option   | Default | Alternatives | Required | Description              |
-| -------- | ------- | ------------ | -------- | ------------------------ |
-| `height` | `260`   | (any number) | No       | Height in px of all rows |
+| Option         | Default                                      | Alternatives                         | Required | Description                                                                          |
+| -------------- | -------------------------------------------- | ------------------------------------ | -------- | ------------------------------------------------------------------------------------ |
+| `path`         | -                                            | -                                    | Yes      | Path relative to vault root (or `./` / `../` relative to the note)                   |
+| `type`         | `horizontal`                                 | `vertical`                           | No       | Type of masonry                                                                      |
+| `crop`         | `true` (`horizontal`), `false` (`vertical`)  | `true`, `false`                      | No       | Zoom/crop tiles to uniform edges (`true`) or show full uncropped images (`false`)    |
+| `height`       | `260`                                        | (any number)                         | No       | Row height in px (`horizontal`), or uniform tile height in px (`vertical` + `crop: true`) |
+| `gutter`       | `8`                                          | (any number)                         | No       | Spacing in px between the images                                                     |
+| `radius`       | `0`                                          | (any number)                         | No       | Border radius in px of the images                                                    |
+| `sortby`       | `ctime`                                      | `mtime`, `name`                      | No       | Sort images by                                                                       |
+| `sort`         | `desc`                                       | `asc`                                | No       | Order of sorting                                                                     |
+| `sort_natural` | `false`                                      | `true`                               | No       | Natural numeric order when `sortby: name` (`img2` before `img10`)                    |
+| `recursive`    | `false`                                      | `true`                               | No       | Walk subfolders under `path` for default, `<UNLISTED>`, and regexes                  |
+| `images`       | `[]`                                         | YAML list of paths, `/regex/`, token | No       | Explicit ordering, pinning, subfolder paths, and `/pattern/` buckets                 |
 
 Options applicable only for `type=vertical`:
 
@@ -80,6 +76,17 @@ Options applicable only for `type=vertical`:
 | --------- | ------- | ------------ | -------- | ----------------------------- |
 | `columns` | `3`     | (any number) | No       | Number of columns for desktop |
 | `mobile`  | `1`     | (any number) | No       | Number of columns for mobile  |
+
+### `crop` Behavior (`horizontal` vs `vertical`)
+
+When `crop` is omitted, each layout uses its classic default. Setting `crop` explicitly flips how tiles fit their images:
+
+- **`type: horizontal`**:
+  - **`crop: true` (default)**: Rows have a fixed `height` (default `260`px), and cards on each row expand wider so the row's right edge sits flush with the gallery container. Images zoom to cover the widened box, cropping top/bottom edges evenly.
+  - **`crop: false`**: Disables horizontal row-stretching. Every image renders at the exact row `height` and its natural proportional width, showing 100% of the image uncropped (leaving any unused space at the right end of each row).
+- **`type: vertical`**:
+  - **`crop: false` (default)**: Every image scales proportionally to fill 100% of its column width while adjusting its card height automatically, showing 100% of the image uncropped.
+  - **`crop: true`**: Locks every card in the columns to a uniform tile `height` (default `260`px, configurable via `height`). Images zoom to cover that fixed box, cropping edges evenly so every tile across the columns has identical dimensions.
 
 ### `images` List Syntax
 
@@ -125,6 +132,7 @@ An additional note about the orientation of the masonry vs. the distribution of 
   - New: Subfolder path support in `images` (`sub/photo.jpg` and `/^sub\/.*/`), blocking `..` parent traversal.
   - New: `recursive` boolean setting (default `false`) to walk subfolders under `path`.
   - New: `sort_natural` boolean setting (default `false`) for natural numeric filename sorting (`img2` before `img10`).
+  - New: `crop` boolean setting (defaults to `true` for `horizontal` and `false` for `vertical`) to toggle between cropped flush/uniform tiles and full uncropped images in both layouts.
   - Fixed: Cross-platform/mobile POSIX path resolution without Node `path`, case-insensitive image extensions (`.JPG`/`.PNG`), `data-folder` DOM attribute, scoped `app` reference in lightbox open-file button, and gallery `type` validation.
 
 `1.1.2`

@@ -83,7 +83,7 @@ images:
 
 ## 6. Full Recursive Tree (`recursive: true`) with Horizontal Masonry
 
-Same recursive tree, sorting, and top/bottom pins as above, rendered in horizontal masonry:
+Same recursive tree, sorting, and top/bottom pins as above, rendered in horizontal masonry (`crop: true` by default):
 
 ```img-gallery
 path: ./
@@ -97,4 +97,33 @@ images:
   - cover.png
   - <UNLISTED>
   - credits.jpg
+```
+
+## 7. Horizontal Masonry Uncropped (`crop: false`)
+
+Disables row-stretching/cropping in horizontal mode so every image renders in full at `height: 180` and its natural proportional width:
+
+```img-gallery
+path: ./
+type: horizontal
+crop: false
+height: 180
+sortby: name
+sort: asc
+sort_natural: true
+```
+
+## 8. Vertical Masonry Uniform Cropped Tiles (`crop: true`)
+
+Locks every column tile in vertical mode to a uniform `height: 200` box, cropping edges evenly:
+
+```img-gallery
+path: ./
+type: vertical
+crop: true
+columns: 4
+height: 200
+sortby: name
+sort: asc
+sort_natural: true
 ```

@@ -19,7 +19,6 @@ const buildVertical = (
     figure.addClass('grid-item')
     figure.style.marginBottom = `${settings.gutter}px`
     figure.style.width = '100%'
-    figure.style.height = 'auto'
     figure.style.breakInside = 'avoid'
     figure.style.cursor = 'pointer'
     figure.setAttribute('data-name', file.name)
@@ -29,8 +28,20 @@ const buildVertical = (
     const img = figure.createEl('img')
     img.style.display = 'block'
     img.style.width = '100%'
-    img.style.height = 'auto'
-    img.style.borderRadius = `${settings.radius}px`
+
+    if (settings.crop) {
+      figure.style.height = `${settings.height}px`
+      figure.style.overflow = 'hidden'
+      figure.style.borderRadius = `${settings.radius}px`
+      img.style.height = '100%'
+      img.style.objectFit = 'cover'
+      img.style.borderRadius = '0px'
+    } else {
+      figure.style.height = 'auto'
+      img.style.height = 'auto'
+      img.style.borderRadius = `${settings.radius}px`
+    }
+
     img.src = file.uri
   })
 

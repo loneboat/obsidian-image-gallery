@@ -4,6 +4,7 @@ import renderError from './render-error'
 export interface GallerySettings {
   path: string
   type: 'horizontal' | 'vertical'
+  crop: boolean
   radius: number
   gutter: number | string
   sortby: 'ctime' | 'mtime' | 'name'
@@ -91,6 +92,13 @@ const getSettings = (
     throw new Error(error)
   }
 
+  const crop = settingsSrc.crop ?? (type === 'horizontal')
+  if (typeof crop !== 'boolean') {
+    const error = 'Setting "crop" must be true or false.'
+    renderError(container, error)
+    throw new Error(error)
+  }
+
   const sortby = settingsSrc.sortby ?? 'ctime'
   if (sortby !== 'ctime' && sortby !== 'mtime' && sortby !== 'name') {
     const error = 'Invalid sortby! Must be "ctime", "mtime", or "name".'
@@ -142,6 +150,7 @@ const getSettings = (
   return {
     path: resolveGalleryPath(filePath, settingsSrc.path, container),
     type,
+    crop,
     radius: settingsSrc.radius ?? 0,
     gutter: settingsSrc.gutter ?? 8,
     sortby,

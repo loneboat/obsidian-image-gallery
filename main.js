@@ -278,7 +278,7 @@ var resolveGalleryPath = (filePath, rawPath, container) => {
   return stack.length === 0 ? "/" : (0, import_obsidian2.normalizePath)(stack.join("/"));
 };
 var getSettings = (filePath, src, container) => {
-  var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k;
+  var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
   let settingsSrc;
   try {
     settingsSrc = (0, import_obsidian2.parseYaml)(src);
@@ -308,25 +308,31 @@ var getSettings = (filePath, src, container) => {
     render_error_default(container, error);
     throw new Error(error);
   }
-  const sortby = (_b = settingsSrc.sortby) != null ? _b : "ctime";
+  const crop = (_b = settingsSrc.crop) != null ? _b : type === "horizontal";
+  if (typeof crop !== "boolean") {
+    const error = 'Setting "crop" must be true or false.';
+    render_error_default(container, error);
+    throw new Error(error);
+  }
+  const sortby = (_c = settingsSrc.sortby) != null ? _c : "ctime";
   if (sortby !== "ctime" && sortby !== "mtime" && sortby !== "name") {
     const error = 'Invalid sortby! Must be "ctime", "mtime", or "name".';
     render_error_default(container, error);
     throw new Error(error);
   }
-  const sort = (_c = settingsSrc.sort) != null ? _c : "desc";
+  const sort = (_d = settingsSrc.sort) != null ? _d : "desc";
   if (sort !== "asc" && sort !== "desc") {
     const error = 'Invalid sort! Must be "asc" or "desc".';
     render_error_default(container, error);
     throw new Error(error);
   }
-  const recursive = (_d = settingsSrc.recursive) != null ? _d : false;
+  const recursive = (_e = settingsSrc.recursive) != null ? _e : false;
   if (typeof recursive !== "boolean") {
     const error = 'Setting "recursive" must be true or false.';
     render_error_default(container, error);
     throw new Error(error);
   }
-  const sortNatural = (_f = (_e = settingsSrc.sort_natural) != null ? _e : settingsSrc["sort-natural"]) != null ? _f : false;
+  const sortNatural = (_g = (_f = settingsSrc.sort_natural) != null ? _f : settingsSrc["sort-natural"]) != null ? _g : false;
   if (typeof sortNatural !== "boolean") {
     const error = 'Setting "sort_natural" must be true or false.';
     render_error_default(container, error);
@@ -348,20 +354,21 @@ var getSettings = (filePath, src, container) => {
     }
     images = settingsSrc.images;
   }
-  const mobile = (_g = settingsSrc.mobile) != null ? _g : 1;
-  const columns = import_obsidian2.Platform.isDesktop ? (_h = settingsSrc.columns) != null ? _h : 3 : mobile;
+  const mobile = (_h = settingsSrc.mobile) != null ? _h : 1;
+  const columns = import_obsidian2.Platform.isDesktop ? (_i = settingsSrc.columns) != null ? _i : 3 : mobile;
   return {
     path: resolveGalleryPath(filePath, settingsSrc.path, container),
     type,
-    radius: (_i = settingsSrc.radius) != null ? _i : 0,
-    gutter: (_j = settingsSrc.gutter) != null ? _j : 8,
+    crop,
+    radius: (_j = settingsSrc.radius) != null ? _j : 0,
+    gutter: (_k = settingsSrc.gutter) != null ? _k : 8,
     sortby,
     sort,
     sort_natural: sortNatural,
     recursive,
     mobile,
     columns,
-    height: (_k = settingsSrc.height) != null ? _k : 260,
+    height: (_l = settingsSrc.height) != null ? _l : 260,
     images
   };
 };
@@ -381,17 +388,26 @@ var buildHorizontal = (container, imagesList, settings) => {
     figure.style.width = "auto";
     figure.style.height = `${settings.height}px`;
     figure.style.borderRadius = `${settings.radius}px`;
-    figure.style.flex = "1 0 auto";
     figure.style.overflow = "hidden";
     figure.style.cursor = "pointer";
     figure.setAttribute("data-name", file.name);
     figure.setAttribute("data-folder", file.folder);
     figure.setAttribute("data-src", file.uri);
     const img = figure.createEl("img");
-    img.style.objectFit = "cover";
-    img.style.width = "100%";
+    img.style.display = "block";
     img.style.height = "100%";
     img.style.borderRadius = "0px";
+    if (settings.crop) {
+      figure.style.flex = "1 0 auto";
+      img.style.objectFit = "cover";
+      img.style.width = "100%";
+    } else {
+      figure.style.flex = "0 1 auto";
+      figure.style.maxWidth = `calc(100% - ${settings.gutter}px)`;
+      img.style.objectFit = "contain";
+      img.style.width = "auto";
+      img.style.maxWidth = "100%";
+    }
     img.src = file.uri;
   });
   return gallery;
@@ -410,7 +426,6 @@ var buildVertical = (container, imagesList, settings) => {
     figure.addClass("grid-item");
     figure.style.marginBottom = `${settings.gutter}px`;
     figure.style.width = "100%";
-    figure.style.height = "auto";
     figure.style.breakInside = "avoid";
     figure.style.cursor = "pointer";
     figure.setAttribute("data-name", file.name);
@@ -419,8 +434,18 @@ var buildVertical = (container, imagesList, settings) => {
     const img = figure.createEl("img");
     img.style.display = "block";
     img.style.width = "100%";
-    img.style.height = "auto";
-    img.style.borderRadius = `${settings.radius}px`;
+    if (settings.crop) {
+      figure.style.height = `${settings.height}px`;
+      figure.style.overflow = "hidden";
+      figure.style.borderRadius = `${settings.radius}px`;
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "0px";
+    } else {
+      figure.style.height = "auto";
+      img.style.height = "auto";
+      img.style.borderRadius = `${settings.radius}px`;
+    }
     img.src = file.uri;
   });
   return gallery;
