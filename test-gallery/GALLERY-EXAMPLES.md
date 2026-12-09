@@ -80,3 +80,21 @@ images:
   - <UNLISTED>
   - credits.jpg
 ```
+
+## 6. Full Recursive Tree (`recursive: true`) with Horizontal Masonry
+
+Same recursive tree, sorting, and top/bottom pins as above, rendered in horizontal masonry:
+
+```img-gallery
+path: ./
+type: horizontal
+height: 180
+sortby: name
+sort: asc
+sort_natural: true
+recursive: true
+images:
+  - cover.png
+  - <UNLISTED>
+  - credits.jpg
+```
