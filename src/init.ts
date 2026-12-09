@@ -1,16 +1,16 @@
 import { App, MarkdownRenderChild } from 'obsidian'
 import ImgGallery from './main'
-import getImagesList from './get-imgs-list'
-import getSettings from './get-settings'
+import getImagesList, { GalleryImage } from './get-imgs-list'
+import getSettings, { GallerySettings } from './get-settings'
 import buildHorizontal from './build-horizontal'
 import buildVertical from './build-vertical'
 import buildLightbox from './build-lightbox'
 
 export class imgGalleryInit extends MarkdownRenderChild {
-  private _gallery: HTMLElement = null
+  private _gallery: HTMLElement | null = null
   private _lightbox: any = null
-  private _settings: {[key: string]: any} = {}
-  private _imagesList: {[key: string]: any} = {}
+  private _settings: GallerySettings | null = null
+  private _imagesList: GalleryImage[] = []
 
   constructor(
     public plugin: ImgGallery,
@@ -35,7 +35,9 @@ export class imgGalleryInit extends MarkdownRenderChild {
     }
 
     // initialize a lightbox
-    this._lightbox = buildLightbox(this._gallery, this._imagesList, this.app)
+    if (this._gallery) {
+      this._lightbox = buildLightbox(this._gallery, this._imagesList, this.app)
+    }
   }
 
   async onunload() {

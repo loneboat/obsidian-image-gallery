@@ -56,16 +56,17 @@ In *[Live Preview](https://help.obsidian.md/Live+preview+update)* mode, the gall
 
 Settings can be customized in any order, in `yaml` syntax. Optional properties default to the values outlined in the tables below:
 
-| Option   | Default      | Alternatives                 | Required | Description                                               |
-| -------- | ------------ | ---------------------------- | -------- | --------------------------------------------------------- |
-| `path`   | -            | -                            | Yes      | Path relative to the root of the vault                    |
-| `type`   | `horizontal` | `vertical`                   | No       | Type of masonry                                           |
-| `gutter` | `8`          | (any number)                 | No       | Spacing in px between the images                          |
-| `radius` | `0`          | (any number)                 | No       | Border radius in px of the images                         |
-| `sortby` | `ctime`      | `mtime`, `name`              | No       | Sort images by                                            |
-| `sort`   | `desc`       | `asc`                        | No       | Order of sorting                                          |
-| `images` | `[]`         | YAML list of image filenames | No       | Specific image files to use (instead of entire directory) |
-| `regex`  | `[]`         | YAML list of regex strings   | No       | Regular expressions to filter image files                 |
+| Option         | Default      | Alternatives                         | Required | Description                                                          |
+| -------------- | ------------ | ------------------------------------ | -------- | -------------------------------------------------------------------- |
+| `path`         | -            | -                                    | Yes      | Path relative to vault root (or `./` / `../` relative to the note)   |
+| `type`         | `horizontal` | `vertical`                           | No       | Type of masonry                                                      |
+| `gutter`       | `8`          | (any number)                         | No       | Spacing in px between the images                                     |
+| `radius`       | `0`          | (any number)                         | No       | Border radius in px of the images                                    |
+| `sortby`       | `ctime`      | `mtime`, `name`                      | No       | Sort images by                                                       |
+| `sort`         | `desc`       | `asc`                                | No       | Order of sorting                                                     |
+| `sort_natural` | `false`      | `true`                               | No       | Natural numeric order when `sortby: name` (`img2` before `img10`)    |
+| `recursive`    | `false`      | `true`                               | No       | Walk subfolders under `path` for default, `<UNLISTED>`, and regexes  |
+| `images`       | `[]`         | YAML list of paths, `/regex/`, token | No       | Explicit ordering, pinning, subfolder paths, and `/pattern/` buckets |
 
 Options applicable only for `type=horizontal`:
 
@@ -80,6 +81,31 @@ Options applicable only for `type=vertical`:
 | `columns` | `3`     | (any number) | No       | Number of columns for desktop |
 | `mobile`  | `1`     | (any number) | No       | Number of columns for mobile  |
 
+### `images` List Syntax
+
+Entries in `images` are rendered in listed order and support three entry types:
+
+1. **Literal relative path** (`cover.png` or `sub/photo.jpg`): Always allowed inside `path` (even when `recursive: false`). Parent traversal (`..`) is rejected.
+2. **Inline regex** (`/pattern/` or `/pattern/i`): Expands in place to matching unclaimed images (sorted by `sortby`/`sort`/`sort_natural`). Walks subfolders when `recursive: true` or when the pattern contains `/`.
+3. **`<UNLISTED>`** (at most one allowed): Expands in place to all remaining unclaimed images (flat or recursive per `recursive`), sorted by `sortby`/`sort`/`sort_natural`.
+
+Claim priority guarantees each file appears at most once: literal paths claim first (so bottom-pinned files aren't swallowed by earlier regexes), then `/pattern/` entries top-to-bottom, then `<UNLISTED>`.
+
+Example pinning top and bottom items around naturally sorted middle images:
+````
+```img-gallery
+path: ./photos
+sortby: name
+sort: asc
+sort_natural: true
+images:
+  - cover.jpg
+  - /^2026-highlights\/.*/
+  - <UNLISTED>
+  - credits.jpg
+```
+````
+
 
 ## Notes:
 - For `path` there is no need to specify the name of the vault
@@ -92,6 +118,14 @@ An additional note about the orientation of the masonry vs. the distribution of 
 ![Obsidian Image Gallery - Examples](assets/obsidian-image-gallery-examples.jpg)
 
 ## Changelog
+
+`1.2.0`
+  - Changed: Removed standalone `regex` setting in favor of `/pattern/` entries directly inside `images`.
+  - New: `<UNLISTED>` token in `images` for pinning specific files/patterns to the top or bottom around auto-sorted directory contents.
+  - New: Subfolder path support in `images` (`sub/photo.jpg` and `/^sub\/.*/`), blocking `..` parent traversal.
+  - New: `recursive` boolean setting (default `false`) to walk subfolders under `path`.
+  - New: `sort_natural` boolean setting (default `false`) for natural numeric filename sorting (`img2` before `img10`).
+  - Fixed: Cross-platform/mobile POSIX path resolution without Node `path`, case-insensitive image extensions (`.JPG`/`.PNG`), `data-folder` DOM attribute, scoped `app` reference in lightbox open-file button, and gallery `type` validation.
 
 `1.1.2`
   - Changed: "path" setting can now be relative to the current file's directory. To do this, prefix 

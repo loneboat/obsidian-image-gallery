@@ -1,8 +1,11 @@
+import { GalleryImage } from './get-imgs-list'
+import { GallerySettings } from './get-settings'
+
 const buildHorizontal = (
-    container: HTMLElement,
-    imagesList: {[key: string]: any},
-    settings: {[key: string]: any}
-  ) => {
+  container: HTMLElement,
+  imagesList: GalleryImage[],
+  settings: GallerySettings
+) => {
   // inject the gallery wrapper
   const gallery = container.createEl('div')
   gallery.addClass('grid-wrapper')
@@ -11,7 +14,7 @@ const buildHorizontal = (
   gallery.style.marginRight = `-${settings.gutter}px`
 
   // inject and style images
-  imagesList.forEach((file: {[key: string]: string}) => {
+  imagesList.forEach(file => {
     const figure = gallery.createEl('figure')
     figure.addClass('grid-item')
     figure.style.margin = `0px ${settings.gutter}px ${settings.gutter}px 0px`
@@ -22,7 +25,7 @@ const buildHorizontal = (
     figure.style.overflow = 'hidden'
     figure.style.cursor = 'pointer'
     figure.setAttribute('data-name', file.name)
-    figure.setAttribute('data-folder', file.name)
+    figure.setAttribute('data-folder', file.folder)
     figure.setAttribute('data-src', file.uri)
 
     const img = figure.createEl('img')

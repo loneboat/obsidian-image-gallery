@@ -1,0 +1,1 @@
+Non-image file used to verify extension filtering during recursive scans.
