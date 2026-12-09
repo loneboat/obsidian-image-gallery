@@ -20,12 +20,16 @@ const buildVertical = (
     figure.style.marginBottom = `${settings.gutter}px`
     figure.style.width = '100%'
     figure.style.height = 'auto'
+    figure.style.breakInside = 'avoid'
     figure.style.cursor = 'pointer'
     figure.setAttribute('data-name', file.name)
     figure.setAttribute('data-folder', file.folder)
     figure.setAttribute('data-src', file.uri)
 
     const img = figure.createEl('img')
+    img.style.display = 'block'
+    img.style.width = '100%'
+    img.style.height = 'auto'
     img.style.borderRadius = `${settings.radius}px`
     img.src = file.uri
   })
